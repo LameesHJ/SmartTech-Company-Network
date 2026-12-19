@@ -17,7 +17,18 @@ SmartTech has its headquarters in **Jeddah** and a branch in **London**. Each si
 | Services | DHCP (7 pools) with `ip helper-address` relay, DNS and HTTP on SRV1-JED |
 | Wireless | WPA2-PSK access point per site: `SmartTech-JED` (channel 6), `SmartTech-LON` (channel 1) |
 | Secure management | SSH version 2 only on all routers and switches, local user authentication |
-| Traffic control | Named extended ACLs on both site routers |
+| Device hardening | Enable secret, console password with 5-minute timeout, password encryption, login banner |
+| Switch port security | Port security (max 2 MACs, sticky, shutdown on violation) on user and server ports; unused ports shut down |
+| Traffic control | Named extended ACLs on both site routers (see below) |
+
+## Access control lists
+
+| ACL | Router / interface | Rule |
+| --- | --- | --- |
+| JED-PROTECT | R3-JED `Fa1/0.20` out | Jeddah IT (`192.168.10.0/24`) cannot reach Jeddah HR (`192.168.20.0/24`), except admin host `192.168.10.10` |
+| LON-PROTECT | R1-LONDON `Fa0/0.20` in | London HR (`172.16.20.0/24`) cannot reach Jeddah IT (`192.168.10.0/24`) |
+
+Both lists end with `permit ip any any`, which overrides the implicit deny so only the named traffic is blocked.
 
 ## Addressing plan
 
@@ -62,12 +73,17 @@ images/topology.png                           Logical topology diagram
 
 Open the `.pkt` file with Cisco Packet Tracer 8.x or later.
 
-## Known limitations and next steps
+## Changes after submission
 
-- **LON-PROTECT** filters Jeddah subnets (`192.168.20.0/24` → `192.168.10.0/24`) on the London router, so it does not affect any traffic. It should match London HR (`172.16.20.0/24`).
-- **JED-PROTECT** is applied on the physical interface `Fa1/0`; applying it to the sub-interface (`Fa1/0.20`) is the reliable placement for router-on-a-stick.
-- Device hardening (enable secret, console passwords, port security, shutting down unused ports) is not yet configured.
-- Possible improvements: a Layer 3 switch instead of router-on-a-stick, EtherChannel between the Jeddah switches, a backup WAN link, and an IPsec VPN between the sites.
+The `.pkt` file and `configs/` reflect an updated version made after the course submission. The report in `docs/` describes the submitted version.
+
+- JED-PROTECT moved from the physical interface `Fa1/0` to the HR sub-interface `Fa1/0.20`, the correct placement for router-on-a-stick.
+- LON-PROTECT corrected to match London HR (`172.16.20.0/24`) and applied inbound on `Fa0/0.20`; it previously used Jeddah subnets and had no effect.
+- Added device hardening and switch port security.
+
+## Possible improvements
+
+A Layer 3 switch instead of router-on-a-stick, EtherChannel between the Jeddah switches, a backup WAN link, an IPsec VPN between the sites, and WPA2-Enterprise with RADIUS for wireless users.
 
 ## Team
 

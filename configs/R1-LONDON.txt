@@ -1,6 +1,7 @@
 version 12.2
-no service password-encryption
+service password-encryption
 hostname R1-LONDON
+enable secret 5 $1$SKbd$O0mKbLtOyxE0Ebxm4kf6q0
 ip cef
 no ipv6 cef
 username admin privilege 15 secret 5 $1$mERr$kku/hiJPh.4Yp8Xor/4kz1
@@ -11,13 +12,13 @@ ip domain-name smarttech.com
 interface FastEthernet0/0
  description LAN to SW1-LON
  no ip address
- ip access-group LON-PROTECT out
  duplex auto
  speed auto
 interface FastEthernet0/0.20
  encapsulation dot1Q 20
  ip address 172.16.20.1 255.255.255.0
  ip helper-address 192.168.50.10
+ ip access-group LON-PROTECT in
 interface FastEthernet0/0.30
  encapsulation dot1Q 30
  ip address 172.16.30.1 255.255.255.0
@@ -65,9 +66,13 @@ router ospf 1
  network 172.16.0.0 0.0.255.255 area 0
 ip classless
 ip access-list extended LON-PROTECT
- deny ip 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255
+ deny ip 172.16.20.0 0.0.0.255 192.168.10.0 0.0.0.255
  permit ip any any
+banner motd ^CAuthorized access only^C
 line con 0
+ password Con@2026
+ login
+ exec-timeout 5 0
 line aux 0
 line vty 0 4
  login local
